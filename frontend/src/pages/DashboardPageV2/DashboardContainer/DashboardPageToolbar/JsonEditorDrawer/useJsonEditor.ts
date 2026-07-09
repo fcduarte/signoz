@@ -10,6 +10,7 @@ import { toAPIError } from 'utils/errorUtils';
 
 import { dashboardToUpdatable } from './dashboardToUpdatable';
 import { findPanelLayoutIssues } from './danglingPanels';
+import { normalizeSpecLayouts } from './normalizeSpecLayouts';
 import { useDashboardStore } from '../../store/useDashboardStore';
 
 export interface JsonValidity {
@@ -158,10 +159,11 @@ export function useJsonEditor({
 			// The draft only carries name/tags/spec; overlay it on the current dashboard
 			// so the redacted fields (schemaVersion, image, …) are preserved on save.
 			const edited = JSON.parse(draft) as Record<string, unknown>;
-			await updateDashboardV2(
-				{ id: dashboardId },
-				dashboardToUpdatable({ ...dashboard, ...edited }),
-			);
+			const merged = { ...dashboard, ...edited };
+			// Compact each section's layout so hand-edited coordinates (e.g. a lone
+			// panel left at y: 10) are stored the way the grid actually renders them.
+			merged.spec = normalizeSpecLayouts(merged.spec);
+			await updateDashboardV2({ id: dashboardId }, dashboardToUpdatable(merged));
 			toast.success('Dashboard updated');
 			refetch();
 			onApplied();

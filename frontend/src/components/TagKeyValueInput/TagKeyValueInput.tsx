@@ -82,15 +82,32 @@ function TagKeyValueInput({
 	const cancelEdit = (): void => {
 		setEditIndex(-1);
 		setEditValue('');
+		setError('');
 	};
 
-	const commitEdit = (): void => {
+	// Commit an inline chip edit. On Enter (`revertOnInvalid` false) an invalid or
+	// duplicate value shows the error and keeps the edit box open so the user can
+	// fix it — matching the new-tag input. On blur we revert instead, so a click
+	// away never strands the user in an un-exitable edit box.
+	const commitEdit = (revertOnInvalid = false): void => {
 		const normalized = parseKeyValueTag(editValue);
-		// Drop into a no-op (revert) on invalid or duplicate edits rather than
-		// stranding the user in an un-exitable edit box.
-		if (normalized && !tags.some((t, i) => t === normalized && i !== editIndex)) {
-			onTagsChange(tags.map((t, i) => (i === editIndex ? normalized : t)));
+		if (!normalized) {
+			if (revertOnInvalid) {
+				cancelEdit();
+				return;
+			}
+			setError('Tags must be in key:value format (both sides required).');
+			return;
 		}
+		if (tags.some((t, i) => t === normalized && i !== editIndex)) {
+			if (revertOnInvalid) {
+				cancelEdit();
+				return;
+			}
+			setError('This tag already exists.');
+			return;
+		}
+		onTagsChange(tags.map((t, i) => (i === editIndex ? normalized : t)));
 		cancelEdit();
 	};
 
@@ -121,11 +138,14 @@ function TagKeyValueInput({
 							value={editValue}
 							autoFocus
 							testId={`${testId}-edit`}
-							onChange={(e: ChangeEvent<HTMLInputElement>): void =>
-								setEditValue(e.target.value)
-							}
+							onChange={(e: ChangeEvent<HTMLInputElement>): void => {
+								setEditValue(e.target.value);
+								if (error) {
+									setError('');
+								}
+							}}
 							onKeyDown={handleEditKeyDown}
-							onBlur={commitEdit}
+							onBlur={(): void => commitEdit(true)}
 						/>
 					) : (
 						<TagBadge

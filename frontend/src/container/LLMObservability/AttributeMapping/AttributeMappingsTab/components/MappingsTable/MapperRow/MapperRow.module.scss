@@ -11,9 +11,20 @@
 	font-size: var(--periscope-font-size-base);
 }
 
-// Indent the first cell so mapper rows read as nested under their group.
 .targetCell {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-3);
+	min-width: 0;
 	padding-left: var(--spacing-12);
+}
+
+.targetName {
+	min-width: 0;
+}
+
+.targetContextBadge {
+	flex-shrink: 0;
 }
 
 // Shorter vertical padding so the loading state reads as a compact placeholder.
@@ -48,7 +59,6 @@
 }
 
 .sourceChip {
-	// Badge's outline/vanilla variant supplies border/background/radius/padding.
 	font-family: var(--font-mono, monospace);
 }
 

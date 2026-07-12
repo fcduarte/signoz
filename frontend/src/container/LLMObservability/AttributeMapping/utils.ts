@@ -7,7 +7,6 @@ import {
 import { v4 as uuid } from 'uuid';
 
 import {
-	ConditionFilter,
 	DraftGroup,
 	DraftMapper,
 	FieldContext,
@@ -21,12 +20,12 @@ import {
 
 // Client-side id for not-yet-persisted rows. Prefixed so it never collides
 // with a server UUID and is easy to spot in logs.
-export function genLocalId(prefix: 'group' | 'mapper'): string {
+function genLocalId(prefix: 'group' | 'mapper'): string {
 	return `local-${prefix}-${uuid()}`;
 }
 
 // Trimmed, de-duplicated, non-empty keys preserving input order.
-export function cleanKeys(keys: string[]): string[] {
+function cleanKeys(keys: string[]): string[] {
 	const seen = new Set<string>();
 	const result: string[] = [];
 	keys.forEach((raw) => {
@@ -39,30 +38,9 @@ export function cleanKeys(keys: string[]): string[] {
 	return result;
 }
 
-// Display clauses for a group's condition keys (span attribute keys first,
-// then resource keys).
-export function conditionFiltersFromGroup(group: {
-	attributes?: string[];
-	resource?: string[];
-}): ConditionFilter[] {
-	// TanStackTable renders skeleton placeholder rows through the cells on first
-	// render, so these arrays can be undefined before real data lands — default
-	// to empty rather than crashing the cell.
-	return [
-		...(group.attributes ?? []).map((key) => ({
-			context: 'attribute' as const,
-			key,
-		})),
-		...(group.resource ?? []).map((key) => ({
-			context: 'resource' as const,
-			key,
-		})),
-	];
-}
-
 // Source configs for a mapper, highest priority first (first match wins at
 // evaluation time).
-export function getMapperSources(mapper: Mapper): SourceConfig[] {
+function getMapperSources(mapper: Mapper): SourceConfig[] {
 	const sources = mapper.config?.sources ?? [];
 	return [...sources]
 		.sort((a, b) => b.priority - a.priority)
@@ -72,6 +50,8 @@ export function getMapperSources(mapper: Mapper): SourceConfig[] {
 			operation: source.operation,
 		}));
 }
+
+// ---- mapper form helpers ----
 
 export function createEmptySource(): SourceConfig {
 	return {
@@ -89,11 +69,7 @@ export const EMPTY_MAPPER_DRAFT: MapperDraft = {
 	enabled: true,
 };
 
-// Trimmed, de-duplicated (by context+key), non-empty sources in priority order,
-// preserving each source's context and operation. A key identifies a different
-// source per context (span attribute vs resource), so both can coexist; only an
-// exact (context, key) repeat is collapsed, keeping the higher-priority row.
-export function getCleanSources(draft: MapperDraft): SourceConfig[] {
+function getCleanSources(draft: MapperDraft): SourceConfig[] {
 	const seen = new Set<string>();
 	const result: SourceConfig[] = [];
 	draft.sources.forEach((source) => {
@@ -146,6 +122,8 @@ export function buildUpdatableMapper(
 	};
 }
 
+// ---- group form helpers ----
+
 export const EMPTY_GROUP_DRAFT: GroupDraft = {
 	id: null,
 	name: '',
@@ -171,8 +149,6 @@ export function buildPostableGroup(
 	};
 }
 
-// A full group payload is also a valid partial-update payload (all updatable
-// fields are present), so we reuse the postable builder.
 export function buildUpdatableGroup(
 	draft: GroupDraft,
 ): SpantypesUpdatableSpanMapperGroupDTO {
@@ -232,8 +208,6 @@ export function mapperDraftFromNode(mapper: DraftMapper): MapperDraft {
 	};
 }
 
-// Form state -> working-copy node. Reuses cleanKeys/getCleanSourceKeys so the
-// staged tree already holds normalized values.
 export function nodeFromGroupDraft(
 	draft: GroupDraft,
 	existing?: DraftGroup,

@@ -19,9 +19,9 @@ import {
 import { Plus, Trash2 } from '@signozhq/icons';
 import { v4 as uuid } from 'uuid';
 
-import KeySearchInput from '../KeySearchInput';
+import KeySearchInput from '../KeySearchInput/KeySearchInput';
 import styles from './MapperFormDrawer.module.scss';
-import SourceAttributeRow from './SourceAttributeRow';
+import SourceAttributeRow from './components/SourceAttributeRow/SourceAttributeRow';
 import {
 	FieldContext,
 	FieldContextValue,
@@ -64,10 +64,6 @@ function MapperFormDrawer({
 	const isEdit = mode === 'edit';
 	const isValid = isMapperDraftValid(draft);
 
-	// Stable per-row ids for the sortable list. These are UI-only (never sent to
-	// the API and excluded from the draft), so dnd-kit can track rows reliably
-	// even though sources are stored as a plain array. Re-seeded each time the
-	// drawer opens; kept in lockstep with the sources array on add/remove/drag.
 	const [rowIds, setRowIds] = useState<string[]>(() =>
 		draft.sources.map(() => uuid()),
 	);
@@ -75,7 +71,6 @@ function MapperFormDrawer({
 		(_, index) => rowIds[index] ?? `pending-${index}`,
 	);
 
-	// 5px activation distance so clicking into the input never starts a drag.
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
 	);

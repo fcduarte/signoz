@@ -11,15 +11,13 @@ import {
 } from 'container/LLMObservability/AttributeMapping/types';
 import { AttributeMappingStore } from 'container/LLMObservability/AttributeMapping/AttributeMappingsTab/hooks/useAttributeMappingStore';
 import { COLUMN_COUNT } from '../constants';
-import MapperRow, { MapperRowSkeleton } from '../MapperRow';
-import MappingsColgroup from '../MappingsColgroup';
+import MapperRow from '../MapperRow/MapperRow';
+import MapperRowSkeleton from '../MapperRow/MapperRowSkeleton';
+import MappingsColgroup from '../MappingsColgroup/MappingsColgroup';
 import styles from './GroupMappers.module.scss';
 
 const MAPPER_SKELETON_ROWS = 1;
 
-// Fade shared by the non-row states (skeleton / error / empty / add-mapping) so
-// they reveal in step with the mapper rows while the antd Collapse runs its
-// height animation on expand.
 const STATE_ROW_MOTION = {
 	initial: { opacity: 0 },
 	animate: { opacity: 1 },
@@ -33,12 +31,6 @@ interface GroupMappersProps {
 	onEditMapper: (groupLocalId: string, mapper: DraftMapper) => void;
 }
 
-// A group's Collapse panel body: its mapper rows rendered in a table that
-// shares the listing's colgroup, so they align to the columns of the header
-// table above the Collapse. The panel only mounts while its group is expanded
-// (destroyInactivePanel), so the fetch is lazy by construction — page load is
-// a single groups request rather than an N+1 fan-out. New (unsaved) groups
-// have no serverId, so they skip the fetch entirely.
 function GroupMappers({
 	group,
 	store,
@@ -54,14 +46,16 @@ function GroupMappers({
 	const hasServerId = group.serverId !== null;
 	const { data, isLoading, isError } = useListSpanMappers(
 		{ groupId: group.serverId ?? '' },
-		{ query: { enabled: hasServerId } },
+		// refetchOnMount: false — the Collapse destroys inactive panels, so a
+		// group's mappers would otherwise refetch on every expand. Cached data is
+		// reused instead; the save flow evicts these caches so post-edit expands
+		// still fetch fresh.
+		{ query: { enabled: hasServerId, refetchOnMount: false } },
 	);
 
 	useEffect(() => {
 		const items = data?.data?.items;
 		if (group.serverId && items) {
-			// The generated schema mis-types this list response with the groups DTO;
-			// the runtime payload is mappers.
 			hydrateGroupMappers(group.serverId, items as unknown as Mapper[]);
 		}
 	}, [group.serverId, data, hydrateGroupMappers]);
@@ -107,7 +101,7 @@ function GroupMappers({
 			className={styles.addMapperRow}
 			{...stateRowMotion}
 		>
-			<td colSpan={COLUMN_COUNT} className={styles.stateCell}>
+			<td colSpan={COLUMN_COUNT} className={styles.addMapperCell}>
 				<Button
 					variant="link"
 					color="primary"

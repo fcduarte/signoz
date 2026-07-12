@@ -9,8 +9,11 @@ import cx from 'classnames';
 import Spinner from 'components/Spinner';
 import useDebounce from 'hooks/useDebounce';
 
+import {
+	FieldContext,
+	FieldContextValue,
+} from 'container/LLMObservability/AttributeMapping/types';
 import styles from './KeySearchInput.module.scss';
-import { FieldContext, FieldContextValue } from '../../types';
 
 const SUGGESTION_LIMIT = 50;
 const DEBOUNCE_MS = 300;
@@ -90,6 +93,7 @@ function KeySearchInput({
 							type="button"
 							key={name}
 							className={styles.keySearchOption}
+							title={name}
 							// onMouseDown (not onClick) so selection runs before the input blur.
 							onMouseDown={(event): void => {
 								event.preventDefault();

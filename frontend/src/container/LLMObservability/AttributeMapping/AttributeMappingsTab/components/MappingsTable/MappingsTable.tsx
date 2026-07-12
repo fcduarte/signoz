@@ -3,17 +3,17 @@ import { Button } from '@signozhq/ui/button';
 import { ChevronDown, ChevronRight, Plus } from '@signozhq/icons';
 import { Collapse, type CollapseProps, Skeleton } from 'antd';
 
-import MapperFormDrawer from 'container/LLMObservability/AttributeMapping/components/MapperFormDrawer';
-import { useMapperFormDrawer } from 'container/LLMObservability/AttributeMapping/useMapperFormDrawer';
+import MapperFormDrawer from 'container/LLMObservability/AttributeMapping/components/MapperFormDrawer/MapperFormDrawer';
+import { useMapperFormDrawer } from 'container/LLMObservability/AttributeMapping/components/MapperFormDrawer/hooks/useMapperFormDrawer';
 import {
 	DraftGroup,
 	DraftMapper,
 } from 'container/LLMObservability/AttributeMapping/types';
 import { AttributeMappingStore } from 'container/LLMObservability/AttributeMapping/AttributeMappingsTab/hooks/useAttributeMappingStore';
-import GroupHeader from './GroupHeader';
-import GroupHeaderActions from './GroupHeaderActions';
-import GroupMappers from './GroupMappers';
-import MappingsColgroup from './MappingsColgroup';
+import GroupHeader from './GroupHeader/GroupHeader';
+import GroupHeaderActions from './GroupHeaderActions/GroupHeaderActions';
+import GroupMappers from './GroupMappers/GroupMappers';
+import MappingsColgroup from './MappingsColgroup/MappingsColgroup';
 import styles from './MappingsTable.module.scss';
 
 const SKELETON_ROW_COUNT = 3;
@@ -24,16 +24,6 @@ interface MappingsTableProps {
 	onAddGroup: () => void;
 }
 
-// Single, GitHub-style listing: one shared column header, groups as collapsible
-// full-width banner rows, and each group's mappers rendered as rows aligned to
-// the shared columns. The accordion itself is antd Collapse (controlled
-// activeKey, one item per group); the column alignment across its panels comes
-// from every panel body being a fixed-layout table with the same colgroup as
-// the header table (see MappingsColgroup). destroyInactivePanel keeps collapse
-// semantics identical to an unmount: a closed group's rows leave the DOM and
-// its mappers query disables. The mapper drawer lives here once — a target
-// group is tracked so a single instance serves add/edit for whichever group
-// triggered it.
 function MappingsTable({
 	store,
 	onEditGroup,
@@ -83,12 +73,7 @@ function MappingsTable({
 
 	const items: CollapseProps['items'] = store.groups.map((group) => ({
 		key: group.localId,
-		label: (
-			<GroupHeader
-				group={group}
-				expanded={expandedGroups.includes(group.localId)}
-			/>
-		),
+		label: <GroupHeader group={group} />,
 		extra: (
 			<GroupHeaderActions
 				group={group}
@@ -159,7 +144,6 @@ function MappingsTable({
 							<tr className={styles.headerRow}>
 								<th className={styles.headerCell}>Target</th>
 								<th className={styles.headerCell}>Sources</th>
-								<th className={styles.headerCell}>Writes to</th>
 								<th className={styles.headerCell}>Actions</th>
 							</tr>
 						</thead>

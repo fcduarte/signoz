@@ -11,9 +11,6 @@ interface MapperActionsMenuProps {
 	onRemove: (localId: string) => void;
 }
 
-// Per-row overflow menu for a mapping. The enable/disable toggle stays inline in
-// the row (it's the primary, high-frequency action); the lower-frequency Edit
-// and Delete actions live behind the kebab to keep the row compact.
 function MapperActionsMenu({
 	mapper,
 	onEdit,

@@ -1,3 +1,5 @@
+import { Typography } from '@signozhq/ui/typography';
+
 import styles from './ConditionsTooltip.module.scss';
 
 interface ConditionsTooltipProps {
@@ -5,9 +7,6 @@ interface ConditionsTooltipProps {
 	resource: string[];
 }
 
-// Rich hover content for a group's condition count: lists the span-attribute and
-// resource keys that gate the group, mirroring the matching logic spelled out in
-// the group form drawer.
 function ConditionsTooltip({
 	attributes,
 	resource,
@@ -15,7 +14,11 @@ function ConditionsTooltip({
 	const hasConditions = attributes.length > 0 || resource.length > 0;
 
 	if (!hasConditions) {
-		return <span className={styles.emptyHint}>No conditions set up</span>;
+		return (
+			<Typography.Text as="span" size="small" color="muted">
+				No conditions set up
+			</Typography.Text>
+		);
 	}
 
 	return (
@@ -25,9 +28,9 @@ function ConditionsTooltip({
 		>
 			{attributes.length > 0 && (
 				<div className={styles.section}>
-					<span className={styles.sectionTitle}>
+					<Typography.Text as="span" size="small" color="muted">
 						Runs when a span attribute key contains
-					</span>
+					</Typography.Text>
 					<div className={styles.keyList}>
 						{attributes.map((key) => (
 							<code key={key} className={styles.key}>
@@ -39,9 +42,9 @@ function ConditionsTooltip({
 			)}
 			{resource.length > 0 && (
 				<div className={styles.section}>
-					<span className={styles.sectionTitle}>
+					<Typography.Text as="span" size="sm" color="muted">
 						{attributes.length > 0 ? 'or when' : 'Runs when'} a resource key contains
-					</span>
+					</Typography.Text>
 					<div className={styles.keyList}>
 						{resource.map((key) => (
 							<code key={key} className={styles.key}>

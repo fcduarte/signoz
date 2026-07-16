@@ -4,19 +4,19 @@ import Editor from 'components/Editor';
 
 import styles from './TestTab.module.scss';
 import TestResult from './TestResult';
-import { AttributeMappingStore } from './AttributeMappingsTab/hooks/useAttributeMappingStore';
+import { AttributeMappingEditor } from './hooks/useAttributeMappingEditor';
 import { useTestSpanMapper } from './useTestSpanMapper';
 
 interface TestTabProps {
-	store: AttributeMappingStore;
+	editor: AttributeMappingEditor;
 }
 
 // "Test" tab: paste a sample span, run it through the working draft's mappers,
 // and see which target attributes get populated. Only groups whose mappers
 // changed are sent in full — unchanged groups are backfilled server-side.
-function TestTab({ store }: TestTabProps): JSX.Element {
+function TestTab({ editor }: TestTabProps): JSX.Element {
 	const { input, setInput, run, isRunning, result, testedAttributes, error } =
-		useTestSpanMapper(store.snapshot, store.groups);
+		useTestSpanMapper(editor.snapshot, editor.groups);
 
 	function renderResults(): JSX.Element {
 		if (error) {

@@ -9,13 +9,18 @@ import { AxiosError } from 'axios';
 import { buildTestRequest } from './testPayload';
 import { DraftGroup } from './types';
 
-// Pre-filled sample so the tab is runnable on first open (mirrors the design).
 export const SAMPLE_SPAN_JSON = `{
-  "my_company.llm.input": "What is quantum computing?",
-  "llm.input_messages": "What is quantum computing?",
-  "gen_ai.request.model": "gpt-4",
-  "gen_ai.usage.total_tokens": 1250,
-  "gen_ai.content.completion": "Quantum computing leverages..."
+  "attributes": {
+    "my_company.llm.input": "What is quantum computing?",
+    "llm.input_messages": "What is quantum computing?",
+    "gen_ai.request.model": "gpt-4",
+    "gen_ai.usage.total_tokens": 1250,
+    "gen_ai.content.completion": "Quantum computing leverages..."
+  },
+  "resource": {
+    "service.name": "llm-gateway",
+    "deployment.environment": "production"
+  }
 }`;
 
 function apiErrorMessage(error: unknown): string {
@@ -33,9 +38,11 @@ export interface UseTestSpanMapper {
 	reset: () => void;
 	isRunning: boolean;
 	result: SpantypesSpanMapperTestSpanDTO[] | null;
-	// The attributes that were actually submitted with the last successful run,
-	// so the result diff stays stable even if the textarea is edited afterwards.
+	// The attributes/resource that were actually submitted with the last
+	// successful run, so the result diff stays stable even if the textarea is
+	// edited afterwards.
 	testedAttributes: Record<string, unknown> | null;
+	testedResource: Record<string, unknown> | null;
 	error: string | null;
 }
 
@@ -55,6 +62,10 @@ export function useTestSpanMapper(
 		string,
 		unknown
 	> | null>(null);
+	const [testedResource, setTestedResource] = useState<Record<
+		string,
+		unknown
+	> | null>(null);
 
 	const { mutate, isLoading } = useTestSpanMappers();
 
@@ -70,7 +81,12 @@ export function useTestSpanMapper(
 			return;
 		}
 
-		const submittedAttributes = (body.spans?.[0]?.attributes ?? {}) as Record<
+		const submittedSpan = body.spans?.[0];
+		const submittedAttributes = (submittedSpan?.attributes ?? {}) as Record<
+			string,
+			unknown
+		>;
+		const submittedResource = (submittedSpan?.resource ?? {}) as Record<
 			string,
 			unknown
 		>;
@@ -80,6 +96,7 @@ export function useTestSpanMapper(
 			{
 				onSuccess: (response) => {
 					setTestedAttributes(submittedAttributes);
+					setTestedResource(submittedResource);
 					setResult(response.data?.spans ?? []);
 				},
 				onError: (mutationError) => {
@@ -94,6 +111,7 @@ export function useTestSpanMapper(
 		setError(null);
 		setResult(null);
 		setTestedAttributes(null);
+		setTestedResource(null);
 	}, []);
 
 	return {
@@ -104,6 +122,7 @@ export function useTestSpanMapper(
 		isRunning: isLoading,
 		result,
 		testedAttributes,
+		testedResource,
 		error,
 	};
 }

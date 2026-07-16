@@ -1,10 +1,15 @@
+import MEditor from '@monaco-editor/react';
 import { Play } from '@signozhq/icons';
 import { Button } from '@signozhq/ui/button';
-import Editor from 'components/Editor';
+import { useIsDarkMode } from 'hooks/useDarkMode';
 
 import styles from './TestTab.module.scss';
 import TestResult from './TestResult';
 import { AttributeMappingEditor } from './hooks/useAttributeMappingEditor';
+import {
+	defineSignozJsonTheme,
+	SIGNOZ_JSON_THEME_DARK,
+} from './jsonEditorTheme';
 import { useTestSpanMapper } from './useTestSpanMapper';
 
 interface TestTabProps {
@@ -15,8 +20,17 @@ interface TestTabProps {
 // and see which target attributes get populated. Only groups whose mappers
 // changed are sent in full — unchanged groups are backfilled server-side.
 function TestTab({ editor }: TestTabProps): JSX.Element {
-	const { input, setInput, run, isRunning, result, testedAttributes, error } =
-		useTestSpanMapper(editor.snapshot, editor.groups);
+	const {
+		input,
+		setInput,
+		run,
+		isRunning,
+		result,
+		testedAttributes,
+		testedResource,
+		error,
+	} = useTestSpanMapper(editor.snapshot, editor.groups);
+	const isDarkMode = useIsDarkMode();
 
 	function renderResults(): JSX.Element {
 		if (error) {
@@ -43,6 +57,7 @@ function TestTab({ editor }: TestTabProps): JSX.Element {
 							index={index}
 							span={span}
 							inputAttributes={testedAttributes ?? {}}
+							inputResource={testedResource ?? {}}
 						/>
 					))}
 				</div>
@@ -88,11 +103,13 @@ function TestTab({ editor }: TestTabProps): JSX.Element {
 					data-testid="test-span-input"
 					aria-label="Sample span JSON"
 				>
-					<Editor
+					<MEditor
 						language="json"
 						value={input}
-						onChange={setInput}
+						onChange={(value): void => setInput(value ?? '')}
 						height="100%"
+						theme={isDarkMode ? SIGNOZ_JSON_THEME_DARK : 'light'}
+						beforeMount={defineSignozJsonTheme}
 						options={{
 							minimap: { enabled: false },
 							fontSize: 12,

@@ -1,6 +1,4 @@
-import { Tooltip } from 'antd';
-import { TableColumnDef } from 'components/TanStackTableView';
-import TanStackTable from 'components/TanStackTableView';
+import TanStackTable, { TableColumnDef } from 'components/TanStackTableView';
 import { ExpandButtonWrapper } from 'container/InfraMonitoringK8s/components';
 
 import EntityGroupHeader from '../Base/EntityGroupHeader';
@@ -68,12 +66,12 @@ export const k8sClustersColumnsConfig: TableColumnDef<K8sClusterData>[] = [
 		enableMove: false,
 		pin: 'left',
 		visibilityBehavior: 'hidden-on-expand',
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const clusterName = value as string;
 			return (
-				<Tooltip title={clusterName}>
+				<TanStackTable.HoverTooltip rowId={rowId} title={clusterName}>
 					<TanStackTable.Text>{clusterName}</TanStackTable.Text>
-				</Tooltip>
+				</TanStackTable.HoverTooltip>
 			);
 		},
 	},
@@ -83,10 +81,11 @@ export const k8sClustersColumnsConfig: TableColumnDef<K8sClusterData>[] = [
 		accessorFn: (row): number => row.cpuUsage,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const cpu = value as number;
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={cpu}
 					entity={InfraMonitoringEntity.CLUSTERS}
 					attribute="CPU metric"
@@ -102,10 +101,11 @@ export const k8sClustersColumnsConfig: TableColumnDef<K8sClusterData>[] = [
 		accessorFn: (row): number => row.cpuAllocatable,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const cpuAllocatable = value as number;
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={cpuAllocatable}
 					entity={InfraMonitoringEntity.CLUSTERS}
 					attribute="CPU allocatable metric"
@@ -121,10 +121,11 @@ export const k8sClustersColumnsConfig: TableColumnDef<K8sClusterData>[] = [
 		accessorFn: (row): number => row.memoryUsage,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const memory = value as number;
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={memory}
 					entity={InfraMonitoringEntity.CLUSTERS}
 					attribute="memory metric"
@@ -140,10 +141,11 @@ export const k8sClustersColumnsConfig: TableColumnDef<K8sClusterData>[] = [
 		accessorFn: (row): number => row.memoryAllocatable,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const memoryAllocatable = value as number;
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={memoryAllocatable}
 					entity={InfraMonitoringEntity.CLUSTERS}
 					attribute="memory allocatable metric"

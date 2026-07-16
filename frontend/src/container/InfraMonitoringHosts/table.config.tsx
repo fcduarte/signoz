@@ -111,11 +111,12 @@ export const hostColumnsConfig: TableColumnDef<HostData>[] = [
 		accessorFn: (row): number => row.cpu,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const cpu = value as number;
 			return (
 				<div className={styles.progressContainer}>
 					<ValidateColumnValueWrapper
+						rowId={rowId}
 						value={cpu}
 						entity={InfraMonitoringEntity.HOSTS}
 						attribute="CPU metric"
@@ -139,11 +140,12 @@ export const hostColumnsConfig: TableColumnDef<HostData>[] = [
 		accessorFn: (row): number => row.memory,
 		width: { min: 220 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const memory = value as number;
 			return (
 				<div className={styles.progressContainer}>
 					<ValidateColumnValueWrapper
+						rowId={rowId}
 						value={memory}
 						entity={InfraMonitoringEntity.HOSTS}
 						attribute="memory metric"
@@ -162,11 +164,12 @@ export const hostColumnsConfig: TableColumnDef<HostData>[] = [
 		accessorFn: (row): number => row.wait,
 		width: { min: 100, default: 100 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const wait = value as number;
 
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={wait}
 					entity={InfraMonitoringEntity.HOSTS}
 					attribute="IOWait metric"
@@ -184,11 +187,12 @@ export const hostColumnsConfig: TableColumnDef<HostData>[] = [
 		accessorFn: (row): number => row.load15,
 		width: { min: 100, default: 100 },
 		enableSort: true,
-		cell: ({ value }): React.ReactNode => {
+		cell: ({ value, rowId }): React.ReactNode => {
 			const load15 = value as number;
 
 			return (
 				<ValidateColumnValueWrapper
+					rowId={rowId}
 					value={load15}
 					entity={InfraMonitoringEntity.HOSTS}
 					attribute="load average metric"

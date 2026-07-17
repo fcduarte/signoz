@@ -4,6 +4,7 @@ import { Button } from '@signozhq/ui/button';
 import { useIsDarkMode } from 'hooks/useDarkMode';
 
 import styles from './TestTab.module.scss';
+import JsonEditorSkeleton from './JsonEditorSkeleton';
 import TestResult from './TestResult';
 import { AttributeMappingEditor } from './hooks/useAttributeMappingEditor';
 import {
@@ -108,6 +109,7 @@ function TestTab({ editor }: TestTabProps): JSX.Element {
 						value={input}
 						onChange={(value): void => setInput(value ?? '')}
 						height="100%"
+						loading={<JsonEditorSkeleton />}
 						theme={isDarkMode ? SIGNOZ_JSON_THEME_DARK : 'light'}
 						beforeMount={defineSignozJsonTheme}
 						options={{
